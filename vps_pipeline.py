@@ -62,7 +62,7 @@ def render_episode(ep_dir, delete_images=False):
             "-c:v", "libx264", "-preset", "fast", "-crf", "20",
             "-c:a", "aac", "-b:a", "192k", "-t", f"{dur:.2f}", seg
         ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        concat_lines.append(f"file '{seg}'")
+        concat_lines.append(f"file 'segments/seg_{i:02d}.mp4'")
 
     concat_txt = os.path.join(ep_dir, "concat.txt")
     with open(concat_txt, "w", encoding="utf-8") as f:
