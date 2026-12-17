@@ -1,0 +1,73 @@
+====================================================================
+GITHUB ACTIONS STEP-BY-STEP GUIDE (SUPER SIMPLE, CLICK-BY-CLICK)
+====================================================================
+
+PART 1: SIGN IN TO GITHUB
+1. Open your web browser (Chrome or Brave).
+2. Click the address bar at the very top of the browser.
+3. Type: https://github.com and press Enter on your keyboard.
+4. Look at the top-right corner of the page.
+5. Click the "Sign in" button (or "Sign up" if you do not have an account yet).
+6. Type your email/username and password, then click the green "Sign in" button.
+
+PART 2: CREATE A NEW REPOSITORY (YOUR CLOUD FOLDER)
+7. Once signed in, look at the top-right corner of GitHub.
+8. You will see a small "+" (plus) icon next to your profile picture. Click that "+" icon.
+9. In the dropdown menu, click "New repository".
+10. You are now on the "Create a new repository" page.
+11. Look for the box labeled "Repository name *".
+12. Click inside that box and type: indian-mythology-automation
+13. Scroll down a little bit.
+14. Choose "Private" (if you want only you to see it) or "Public" (free unlimited minutes for public repos!).
+15. Do NOT check "Add a README file" — leave it unchecked.
+16. Scroll to the bottom and click the green "Create repository" button.
+
+PART 3: UPLOAD YOUR PROJECT FILES TO GITHUB
+17. On your computer, open PowerShell or Command Prompt.
+18. Type this exact line and press Enter:
+    cd "C:\Users\Divy\Downloads\Antigravity CLI\indian-mythology-series"
+19. Type this exact line and press Enter:
+    git init
+20. Type this exact line and press Enter:
+    git add .
+21. Type this exact line and press Enter:
+    git commit -m "First upload"
+22. Type this exact line and press Enter:
+    git branch -M main
+23. Look back at your GitHub browser page. Copy the URL shown under "...or push an existing repository from the command line" (it looks like https://github.com/YOUR_NAME/indian-mythology-automation.git).
+24. In PowerShell, type:
+    git remote add origin YOUR_COPIED_URL_HERE
+    and press Enter.
+25. Type this exact line and press Enter:
+    git push -u origin main
+26. If a small window pops up asking you to sign in to GitHub, click "Sign in with your browser" and approve it.
+27. Refresh your GitHub browser page (press F5). You should now see all your files!
+
+PART 4: ADD YOUR GEMINI API KEY (SECRET)
+28. On your GitHub repository page, look at the top bar of tabs: Code | Issues | Pull requests | Actions | Projects | Wiki | Security | Insights | Settings.
+29. Click "Settings" (far right of that tab bar, with a gear icon).
+30. Look at the left-hand sidebar menu.
+31. Scroll down the left sidebar until you see "Secrets and variables". Click it.
+32. A small sub-menu opens underneath it. Click "Actions".
+33. Look near the top-right of the main area and click the green button "New repository secret".
+34. In the "Name *" box, type: GEMINI_API_KEY
+35. In the "Secret *" box, paste your Gemini API key.
+36. Click the green "Add secret" button.
+
+PART 5: TURN ON GITHUB ACTIONS & TEST IT
+37. Look back at the top tab bar of your repository.
+38. Click "Actions" (4th tab from the left, with a play-circle icon).
+39. On the left sidebar, click "Render Mythology Episode".
+40. Look on the right side above the list of runs—you will see a gray button that says "Run workflow". Click it.
+41. A small dropdown appears with a green "Run workflow" button inside. Click that green button.
+42. Wait 5 seconds and refresh the page (press F5).
+43. You will see a yellow spinning circle next to "Render Mythology Episode"—that means GitHub's cloud computer is running your video!
+44. Wait 1–2 minutes until the yellow circle turns into a green checkmark.
+
+PART 6: DOWNLOAD YOUR FINISHED VIDEO WHEN YOU GET HOME
+45. Click on the completed run (the one with the green checkmark).
+46. Scroll down to the bottom of the page to the section called "Artifacts".
+47. You will see "final-mp4" listed there.
+48. Click "final-mp4" to download a ZIP file to your computer.
+49. Open the ZIP file and double-click "final.mp4" to watch your video!
+50. From now on, GitHub Actions will also run automatically every 6 hours (even while your PC is completely turned off) and save new videos under the "Actions" tab!

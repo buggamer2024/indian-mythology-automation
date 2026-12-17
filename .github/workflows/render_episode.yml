@@ -1,0 +1,26 @@
+name: Render Mythology Episode
+
+on:
+  schedule:
+    - cron: '0 */6 * * *' # Runs every 6 hours automatically
+  workflow_dispatch:       # Also allows 1-click manual run
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install FFmpeg and Edge TTS
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install edge-tts
+      - name: Render Episode
+        run: python vps_pipeline.py ep01-endless-cosmic-ocean
+      - name: Upload final.mp4
+        uses: actions/upload-artifact@v4
+        with:
+          name: final-mp4
+          path: ep01-endless-cosmic-ocean/final.mp4
