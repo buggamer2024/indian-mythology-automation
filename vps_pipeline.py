@@ -1,58 +1,48 @@
-import os, glob, subprocess, sys, json, urllib.request, base64
+import os, glob, subprocess, sys, asyncio
 
-LINES = [
-    "Before the first sunrise, before the first breath of wind, and before time itself began to tick, there was only water.",
-    "An endless, silent, pitch-black cosmic ocean—called the Karanodaka—stretching infinitely in every direction.",
-    "No stars burned above. No earth existed below. There was only stillness.",
-    "Yet floating upon those dark, timeless waters lay a colossal, thousand-headed serpent.",
-    "His name was Ananta Shesha—the Endless One—whose massive coils formed a living throne upon the waves.",
-    "And resting peacefully upon Shesha's coils was Lord Vishnu, the Preserver of all things yet to be born.",
-    "In that cosmic night, Vishnu was in Yoga Nidra—a deep, sacred, dreamless sleep between universes.",
-    "Ages passed—not in seconds or years, but in silent kalpas.",
-    "Then, from Vishnu's navel, a single stem of light began to rise.",
-    "At its tip bloomed a radiant, thousand-petaled golden lotus, glowing like a newborn sun against the dark ocean.",
-    "And seated within that golden lotus was Brahma, the four-faced Creator.",
-    "Brahma opened his eyes and looked out across the endless void, wondering: Who am I, and why am I here?",
-    "He heard no answer—only the sacred sound of Om echoing across the waters.",
-    "Guided by that vibration, Brahma looked inward, and within the golden cosmic egg—Hiranyagarbha—he saw the blueprint of creation.",
-    "With a single thought, the cosmic egg shattered into pure, blinding light.",
-    "From the upper half of the shell, Brahma formed the heavens. From the lower half, he shaped the earth.",
-    "Between them, he poured the skies, ignited the sun, and scattered galaxies like sparks across the dark.",
-    "And at that exact moment, time itself awakened—measuring the first day, the first night, and the turning of the Yugas.",
-    "The endless cosmic ocean was no longer empty. Creation had begun.",
-    "In the next episode, we witness how Brahma's first thought brings forth the Seven Rishis—and the dawn of life itself.",
+DEFAULT_LINES = [
+    "Before the first sunrise, before the first breath of wind, there was only water.",
+    "An endless, silent, pitch-black cosmic ocean stretching infinitely in every direction.",
+    "Floating upon those dark waters lay Ananta Shesha, the thousand-headed serpent.",
+    "Resting peacefully upon Shesha's coils was Lord Vishnu, the Preserver.",
+    "From Vishnu's navel, a radiant golden lotus bloomed against the dark ocean.",
+    "Seated within that golden lotus was Brahma, the four-faced Creator.",
+    "With a single thought, the golden cosmic egg shattered into blinding light.",
+    "And at that exact moment, time itself awakened. Creation had begun."
 ]
 
-def generate_tts(aud_dir):
+async def gen_tts(aud_dir):
+    import edge_tts
     os.makedirs(aud_dir, exist_ok=True)
-    for i, text in enumerate(LINES, start=1):
+    for i, text in enumerate(DEFAULT_LINES, start=1):
         out = os.path.join(aud_dir, f"scene_{i:02d}.mp3")
-        if not os.path.exists(out):
-            subprocess.run(["edge-tts", "--voice", "en-US-BrianNeural", "--text", text, "--write-media", out], check=True)
+        comm = edge_tts.Communicate(text, "en-US-BrianNeural")
+        await comm.save(out)
 
-def generate_placeholder_images(img_dir, count=15):
+def gen_fallback_images(img_dir, count):
     os.makedirs(img_dir, exist_ok=True)
     for i in range(1, count + 1):
         out = os.path.join(img_dir, f"scene_{i:02d}.png")
-        if not os.path.exists(out):
-            subprocess.run([
-                "ffmpeg", "-y", "-f", "lavfi", "-i", "color=c=#0b1026:s=1080x1920:d=1",
-                "-frames:v", "1", out
-            ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.run([
+            "ffmpeg", "-y", "-f", "lavfi", "-i", "color=c=#0d1026:s=1080x1920:d=1",
+            "-frames:v", "1", out
+        ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
-def render_episode(ep_dir, delete_images=True):
+def render_episode(ep_dir, delete_images=False):
     img_dir = os.path.join(ep_dir, "images")
     aud_dir = os.path.join(ep_dir, "audio")
     seg_dir = os.path.join(ep_dir, "segments")
     os.makedirs(seg_dir, exist_ok=True)
 
-    if not glob.glob(os.path.join(aud_dir, "*.mp3")):
-        generate_tts(aud_dir)
-    if not glob.glob(os.path.join(img_dir, "*.png")) and not glob.glob(os.path.join(img_dir, "*.jpg")):
-        generate_placeholder_images(img_dir)
+    audios = sorted(glob.glob(os.path.join(aud_dir, "*.mp3")))
+    if not audios:
+        asyncio.run(gen_tts(aud_dir))
+        audios = sorted(glob.glob(os.path.join(aud_dir, "*.mp3")))
 
     images = sorted(glob.glob(os.path.join(img_dir, "*.png")) + glob.glob(os.path.join(img_dir, "*.jpg")))
-    audios = sorted(glob.glob(os.path.join(aud_dir, "*.mp3")))
+    if not images:
+        gen_fallback_images(img_dir, len(audios))
+        images = sorted(glob.glob(os.path.join(img_dir, "*.png")))
 
     concat_lines = []
     for i, aud in enumerate(audios, start=1):
